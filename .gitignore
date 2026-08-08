@@ -1,0 +1,11 @@
+# Builds
+.build/
+GearSizer.app/
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+DerivedData/
+
+# Système
+.DS_Store
