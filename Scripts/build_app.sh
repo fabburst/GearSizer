@@ -15,8 +15,8 @@ cp .build/release/GearSizer "$APP/Contents/MacOS/GearSizer"
 # Xcode compiles both Dock appearances and the fallback .icns for older macOS.
 ASSET_INFO=$(mktemp -t GearSizer-assets)
 trap 'rm -f "$ASSET_INFO"' EXIT
-xcrun actool Resources/GearSizer.icon \
-  --compile "$APP/Contents/Resources" --platform macosx --target-device mac \
+xcrun actool "$PWD/Resources/GearSizer.icon" \
+  --compile "$PWD/$APP/Contents/Resources" --platform macosx --target-device mac \
   --minimum-deployment-target 14.0 --development-region fr \
   --app-icon GearSizer --output-partial-info-plist "$ASSET_INFO" \
   --output-format human-readable-text --warnings --notices
