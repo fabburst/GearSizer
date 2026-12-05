@@ -45,7 +45,7 @@ cat > "$APP/Contents/Info.plist" <<'EOF'
 	<key>CFBundleShortVersionString</key>
 	<string>4.2</string>
 	<key>CFBundleVersion</key>
-	<string>2</string>
+	<string>4.2</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>14.0</string>
 	<key>NSPrincipalClass</key>
@@ -60,7 +60,7 @@ EOF
 plutil -lint "$APP/Contents/Info.plist"
 
 echo "→ Signature ad-hoc…"
-codesign --force --deep --sign - "$APP"
+codesign --force --deep --sign "${SIGN_IDENTITY:-Fabbot Dev}" "$APP"
 codesign -v "$APP"
 
 echo "✔ $APP prêt."
