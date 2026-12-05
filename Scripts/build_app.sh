@@ -12,7 +12,16 @@ echo "→ Création du bundle…"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp .build/release/GearSizer "$APP/Contents/MacOS/GearSizer"
-cp Resources/GearSizer.icns "$APP/Contents/Resources/GearSizer.icns"
+# Xcode compiles both Dock appearances and the fallback .icns for older macOS.
+ASSET_INFO=$(mktemp -t GearSizer-assets)
+trap 'rm -f "$ASSET_INFO"' EXIT
+xcrun actool Resources/GearSizer.icon \
+  --compile "$APP/Contents/Resources" --platform macosx --target-device mac \
+  --minimum-deployment-target 14.0 --development-region fr \
+  --app-icon GearSizer --output-partial-info-plist "$ASSET_INFO" \
+  --output-format human-readable-text --warnings --notices
+test -s "$APP/Contents/Resources/Assets.car"
+test -s "$APP/Contents/Resources/GearSizer.icns"
 
 cat > "$APP/Contents/Info.plist" <<'EOF'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -22,8 +31,6 @@ cat > "$APP/Contents/Info.plist" <<'EOF'
 	<key>CFBundleDevelopmentRegion</key>
 	<string>fr</string>
 	<key>CFBundleExecutable</key>
-	<string>GearSizer</string>
-	<key>CFBundleIconFile</key>
 	<string>GearSizer</string>
 	<key>CFBundleIdentifier</key>
 	<string>com.gearsizer.app</string>
@@ -48,6 +55,9 @@ cat > "$APP/Contents/Info.plist" <<'EOF'
 </dict>
 </plist>
 EOF
+
+/usr/libexec/PlistBuddy -c "Merge \"$ASSET_INFO\"" "$APP/Contents/Info.plist"
+plutil -lint "$APP/Contents/Info.plist"
 
 echo "→ Signature ad-hoc…"
 codesign --force --deep --sign - "$APP"
